@@ -2,6 +2,7 @@
 
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import { getSupabase } from "@/lib/supabase";
 
 export type InterestState = {
   status: "idle" | "success" | "error";
@@ -31,11 +32,31 @@ function validate(values: Record<InterestField, string>) {
 
 /**
  * Stores an "interest" lead.
- * - In production, set INTEREST_WEBHOOK_URL (e.g. a Google Apps Script, Formspree
- *   or Zapier endpoint) and each lead is POSTed there as JSON.
- * - Without a webhook, leads are appended to data/interest-submissions.jsonl.
+ * - If SUPABASE_URL and SUPABASE_SECRET_KEY are set, the lead is inserted into
+ *   the `interest_submissions` table (see supabase/migrations).
+ * - Otherwise, if INTEREST_WEBHOOK_URL is set (e.g. a Google Apps Script,
+ *   Formspree or Zapier endpoint), each lead is POSTed there as JSON.
+ * - Without either, leads are appended to data/interest-submissions.jsonl.
  */
 async function store(lead: Record<string, string>) {
+  const supabase = getSupabase();
+  if (supabase) {
+    const { error } = await supabase.from("interest_submissions").insert({
+      name: lead.name,
+      role: lead.role,
+      school: lead.school,
+      city: lead.city,
+      email: lead.email,
+      phone: lead.phone || null,
+      students: lead.students,
+      timing: lead.timing || null,
+      message: lead.message || null,
+      created_at: lead.submittedAt,
+    });
+    if (error) throw new Error(`Supabase insert failed: ${error.message}`);
+    return;
+  }
+
   const webhook = process.env.INTEREST_WEBHOOK_URL;
   if (webhook) {
     const res = await fetch(webhook, {

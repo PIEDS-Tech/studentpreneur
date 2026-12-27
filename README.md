@@ -17,6 +17,8 @@ npm run build && npm run start   # production
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public URL of the site. Used for canonical links, Open Graph, sitemap and robots. Defaults to `http://localhost:3000`. |
+| `SUPABASE_URL` | Supabase project URL. With `SUPABASE_SECRET_KEY`, "Register interest" submissions are stored in the `interest_submissions` table. Create it with `supabase/migrations/0001_interest_submissions.sql`. |
+| `SUPABASE_SECRET_KEY` | Supabase secret (service role) key. Server-only; never prefix it with `NEXT_PUBLIC_`. |
 | `INTEREST_WEBHOOK_URL` | Where "Register interest" submissions are POSTed as JSON (for example a Google Apps Script, Formspree or Zapier webhook). Without it, submissions are appended to `data/interest-submissions.jsonl`, which only works on a server with a writable disk. |
 
 ## Where things live
